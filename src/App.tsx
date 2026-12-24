@@ -12,6 +12,11 @@ type Property = {
   category?: "buy" | "projects" | "commercial" | "luxury";
   amenities?: string[];
   description?: string;
+  builtUpArea?: string | number;
+  parking?: string | number;
+  floor?: string | number;
+  furnishing?: string;
+  possessionYear?: string | number;
 };
 
 type AdminProperty = {
@@ -20,11 +25,32 @@ type AdminProperty = {
   location: string;
   price: string;
   type: string;
-  meta: string;
+  meta?: string;
+  bhk?: string;
+  area?: string | number;
+  builtUpArea?: string | number;
+  furnishing?: string;
+  possessionYear?: string | number;
+  possession_year?: string | number;
+  possession?: string | number;
+  possessionStatus?: string | number;
+  possession_status?: string | number;
   description?: string;
   amenities?: string[];
-  images?: string[];
+  images?: AdminImage[];
+  parking?: string | number;
+  floor?: string | number;
 };
+
+type AdminImage =
+  | string
+  | {
+      data?: string | number[];
+      contentType?: string;
+      content_type?: string;
+      buffer?: { data?: number[] };
+      $binary?: { base64?: string; subType?: string };
+    };
 
 const images = {
   skyline: "https://images.unsplash.com/photo-1682414593649-c3e4024a7995?auto=format&fit=crop&w=2200&q=88",
@@ -43,17 +69,8 @@ const images = {
   bedroom: "https://images.unsplash.com/photo-1663811397207-418a92396ad5?auto=format&fit=crop&w=1600&q=85",
 };
 
-const properties: Property[] = [
-  { name: "Cosmopolis", location: "Andheri West", price: "₹4.70 Cr", meta: "3 BHK · 1,080 sq.ft. · Semi-furnished", type: "For Sale", image: images.interior, gallery: [images.interior, images.dining, images.bedroom, images.living] },
-  { name: "The Sea Crest", location: "Worli", price: "₹8.25 Cr", meta: "4 BHK · 2,140 sq.ft. · Sea view", type: "Exclusive", image: images.tower, gallery: [images.tower, images.interior2, images.living2, images.coast], luxury: true },
-  { name: "Pali Hill House", location: "Bandra West", price: "₹6.40 Cr", meta: "3 BHK · 1,420 sq.ft. · Furnished", type: "For Sale", image: images.interior2, gallery: [images.interior2, images.living, images.dining, images.bedroom] },
-  { name: "One Powai", location: "Powai", price: "₹3.15 Cr", meta: "2 BHK · 940 sq.ft. · Ready", type: "New", image: images.highrise, gallery: [images.highrise, images.living2, images.interior, images.city] },
-  { name: "Altamount Residence", location: "Cumballa Hill", price: "₹18.5 Cr", meta: "4 BHK · 3,200 sq.ft. · Private deck", type: "Private Listing", image: images.villa, gallery: [images.villa, images.living, images.dining, images.bedroom], luxury: true },
-  { name: "Harbour Lights", location: "Colaba", price: "₹9.80 Cr", meta: "3 BHK · 1,850 sq.ft. · Harbour view", type: "For Sale", image: images.coast, gallery: [images.coast, images.interior2, images.living2, images.dining], luxury: true },
-];
-
-const adminApiUrl = import.meta.env.VITE_ADMIN_API_URL || "http://localhost:8787";
-const whatsappUrl = "https://wa.me/919769017399?text=Hi%20BK%20Shedge%2C%20I%27m%20interested%20in%20a%20Mumbai%20property.";
+const adminApiUrl = (import.meta.env.VITE_ADMIN_API_URL || "http://localhost:8787").replace(/\/+$/, "");
+const whatsappUrl = "https://wa.me/919769017399?text=Hi%20Vynaro%20Prime%2C%20I%27m%20interested%20in%20a%20Mumbai%20property.";
 
 function formatDisplayPrice(value: string) {
   const input = String(value || "").trim().replace(/^₹\s*/, "").replace(/,/g, "");
@@ -65,14 +82,57 @@ function formatDisplayPrice(value: string) {
   return `₹${match[1]}`;
 }
 
+function binaryToDataUrl(data: number[], contentType = "image/jpeg") {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let index = 0; index < data.length; index += chunkSize) {
+    binary += String.fromCharCode(...data.slice(index, index + chunkSize));
+  }
+  return `data:${contentType};base64,${btoa(binary)}`;
+}
+
+function mapAdminImage(image: AdminImage) {
+  if (typeof image === "string") {
+    return image.startsWith("http") ? image : `${adminApiUrl}${image}`;
+  }
+
+  const contentType = image.contentType || image.content_type || "image/jpeg";
+  if (typeof image.data === "string") {
+    return image.data.startsWith("data:") ? image.data : `data:${contentType};base64,${image.data}`;
+  }
+  if (Array.isArray(image.data)) return binaryToDataUrl(image.data, contentType);
+  if (Array.isArray(image.buffer?.data)) return binaryToDataUrl(image.buffer.data, contentType);
+  if (image.$binary?.base64) return `data:${contentType};base64,${image.$binary.base64}`;
+  return "";
+}
+
+function getPossessionValue(record: AdminProperty) {
+  const metadataValue = record.meta?.match(/(?:^|·)\s*possession(?:\s+year)?\s*[:\-]?\s*([^·]+)/i)?.[1]?.trim();
+  return [
+    record.possessionYear,
+    record.possession_year,
+    record.possession,
+    record.possessionStatus,
+    record.possession_status,
+    metadataValue,
+    /^ready\s+to\s+move$/i.test(record.type) ? record.type : undefined,
+  ].find((value) => value != null && String(value).trim() !== "");
+}
+
 function mapAdminProperty(record: AdminProperty): Property {
-  const gallery = (record.images || []).map((image) => image.startsWith("http") ? image : `${adminApiUrl}${image}`);
+  const gallery = (record.images || []).map(mapAdminImage).filter(Boolean);
   const fallbackImage = images.interior;
+  const builtUpArea = record.area ?? record.builtUpArea;
+  const meta = record.meta?.trim() || [
+    record.bhk,
+    builtUpArea ? `${builtUpArea} sq.ft.` : "",
+    record.furnishing,
+  ].filter(Boolean).join(" · ") || "Details available on request";
   return {
     name: record.name,
     location: record.location,
     price: formatDisplayPrice(record.price),
-    meta: record.meta,
+    meta,
     type: record.type,
     image: gallery[0] || fallbackImage,
     gallery: gallery.length ? gallery : [fallbackImage],
@@ -80,6 +140,11 @@ function mapAdminProperty(record: AdminProperty): Property {
     category: record.category,
     amenities: record.amenities,
     description: record.description,
+    builtUpArea,
+    parking: record.parking,
+    floor: record.floor,
+    furnishing: record.furnishing,
+    possessionYear: getPossessionValue(record),
   };
 }
 
@@ -93,47 +158,6 @@ const zones: Record<string, string[]> = {
 
 const nav = ["Buy", "Commercial", "Luxury", "Projects", "About"];
 const bhks = ["Any", "1 BHK", "2 BHK", "3 BHK", "4 BHK", "5+ BHK"];
-const projectHighlights = properties.slice(0, 4);
-const commercialSpaces = [
-  {
-    title: "Eros Corporate Hub",
-    location: "Lower Parel",
-    price: "₹5.8 Cr",
-    detail: "Ready-to-move offices with private lift access and skyline views.",
-    image: images.tower,
-  },
-  {
-    title: "BKC Retail Avenue",
-    location: "BKC",
-    price: "₹12.4 Cr",
-    detail: "High-footfall retail frontage designed for premium brand presence.",
-    image: images.city,
-  },
-  {
-    title: "Powai Business Park",
-    location: "Powai",
-    price: "₹9.1 Cr",
-    detail: "Flexible workspaces with wellness zones, parking and meeting suites.",
-    image: images.highrise,
-  },
-];
-
-const commercialListings: Property[] = commercialSpaces.map((space) => ({
-  name: space.title,
-  location: space.location,
-  price: space.price,
-  meta: "Commercial property · Ready to occupy",
-  type: "Commercial",
-  image: space.image,
-  gallery: [space.image, images.interior, images.city, images.highrise],
-}));
-
-const luxuryListings: Property[] = [
-  { ...properties[4], name: "Malabar Hill Residence", location: "Malabar Hill" },
-  { ...properties[1], name: "Worli Sea View Residence", location: "Worli" },
-  { ...properties[5], name: "Bandra Heritage Residence", location: "Bandra West" },
-  { ...properties[0], name: "Juhu Garden Residence", location: "Juhu", price: "₹11.2 Cr", luxury: true },
-];
 
 function Arrow() {
   return <span aria-hidden="true">↗</span>;
@@ -192,6 +216,12 @@ function priceInCrores(price: string) {
   if (!value) return 0;
   const amount = Number(value[1]);
   return value[2]?.toLowerCase() === "lac" ? amount / 100 : amount;
+}
+
+function formatBuiltUpArea(value?: string | number) {
+  const area = String(value ?? "").trim();
+  if (!area) return "Not specified";
+  return /sq\.?\s*ft/i.test(area) ? area : `${area} sq.ft.`;
 }
 
 function matchesBudget(price: string, budget: string) {
@@ -260,7 +290,7 @@ function PropertyCard({ item, compact = false, onViewDetails }: { item: Property
       <div className="listing-body">
         <div className="listing-price"><strong>{item.price}</strong></div>
         <h3>{item.name}</h3>
-        <p className="listing-location">{item.location}, Mumbai</p>
+        <p className="listing-location">{item.location}</p>
         <p className="listing-meta">{item.meta}</p>
         <button type="button" className="card-link" onClick={() => onViewDetails(item)}>View Details <Arrow /></button>
       </div>
@@ -317,7 +347,10 @@ export default function App() {
     fetch(`${adminApiUrl}/api/properties/public`)
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("Admin listings unavailable")))
       .then((records: AdminProperty[]) => setAdminListings(records.map(mapAdminProperty)))
-      .catch(() => setAdminListings([]));
+      .catch((error: unknown) => {
+        console.error("Unable to load properties from the admin panel.", error);
+        setAdminListings([]);
+      });
   }, []);
 
   useEffect(() => {
@@ -419,17 +452,21 @@ export default function App() {
   const adminProjects = adminListings.filter((item) => item.category === "projects");
   const adminCommercial = adminListings.filter((item) => item.category === "commercial");
   const adminLuxury = adminListings.filter((item) => item.category === "luxury");
-  const homeListings = [...adminHomes, ...properties];
-  const projectListings = [...adminProjects, ...projectHighlights];
-  const luxuryCollection = [...adminLuxury, ...luxuryListings];
-  const commercialCollection = [
-    ...adminCommercial.map((item) => ({ title: item.name, location: item.location, price: item.price, detail: item.meta, image: item.image, listing: item })),
-    ...commercialSpaces.map((space) => ({ ...space, listing: commercialListings.find((item) => item.name === space.title) })),
-  ];
+  const homeListings = adminHomes;
+  const projectListings = adminProjects;
+  const luxuryCollection = adminLuxury;
+  const commercialCollection = adminCommercial.map((item) => ({
+    title: item.name,
+    location: item.location,
+    price: item.price,
+    detail: item.meta,
+    image: item.image,
+    listing: item,
+  }));
 
   const searchTerm = searchQuery.trim().toLowerCase();
-  const allListings = [...adminListings, ...properties];
-  const commercialDirectoryListings = commercialCollection.map((item) => item.listing || commercialListings.find((listing) => listing.name === item.title)!).filter(Boolean);
+  const allListings = adminListings;
+  const commercialDirectoryListings = adminCommercial;
   const searchCollection = searchCategory === "Commercial" ? commercialDirectoryListings : searchCategory === "Luxury" ? luxuryCollection : searchCategory === "Projects" ? projectListings : homeListings;
   const searchMatches = searchCollection.filter((item) => `${item.name} ${item.location} ${item.meta} ${item.type}`.toLowerCase().includes(searchTerm));
   const categoryListings = directoryCategoryFilter === "Commercial" ? commercialDirectoryListings : directoryCategoryFilter === "Luxury" ? luxuryCollection : directoryCategoryFilter === "Projects" ? projectListings : directoryCategoryFilter === "Buy" ? homeListings : allListings;
@@ -543,7 +580,7 @@ export default function App() {
                 <p>{space.detail}</p>
                 <div className="commercial-meta">
                   <strong>{space.price}</strong>
-                  <button onClick={() => openProperty(space.listing || { ...properties[0], name: space.title, location: space.location, price: space.price, meta: space.detail, image: space.image, gallery: [space.image, images.interior, images.city, images.highrise] })}>View details <Arrow /></button>
+                  <button onClick={() => openProperty(space.listing)}>View details <Arrow /></button>
                 </div>
               </div>
             </article>
@@ -577,7 +614,7 @@ export default function App() {
           <div className="footer-brand"><div className="footer-logo">AM</div><h3>Property decisions,<br />made with perspective.</h3><p>Independent residential, luxury and investment property advice across Mumbai.</p><a href="tel:+919769017399">+91 9769017399</a></div>
           <div className="footer-column"><small>Explore</small><a href="#buy">Buy</a><a href="#projects">Projects</a><a href="#luxury">Luxury</a><a href="#commercial">Commercial</a></div>
         </div>
-        <div className="footer-bottom"><span>© 2026 BK Shedge Property Advisory</span><div><a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a><a href="mailto:hello@anikamehra.com">Email</a><a href="#instagram">Instagram</a><a href="#linkedin">LinkedIn</a></div><span>Mumbai, India</span></div>
+        <div className="footer-bottom"><span>© 2026 BK Shedge Property Advisory</span><div><a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a><a href="mailto:vynaroprime@gmail.com">Email</a><a href="https://www.instagram.com/vynaroprime/" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.linkedin.com/in/vynaroprime/" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://www.facebook.com/profile.php?id=61597329158899" target="_blank" rel="noreferrer" aria-label="Vynaro Prime on Facebook">Facebook</a></div><span>Mumbai, India</span></div>
       </footer>
 
       <div className="mobile-contact-bar"><a href="tel:+919769017399">Call</a><a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a><a href="#contact">Enquire</a></div>
@@ -671,10 +708,14 @@ export default function App() {
             <div className="detail-content">
               <div className="detail-main">
                 <div className="detail-summary-grid">
-                  <div><small>Location</small><strong>{property.location}, Mumbai</strong></div>
+                  <div><small>Location</small><strong>{property.location}</strong></div>
                   <div><small>Price</small><strong>{property.price}</strong></div>
                   <div><small>Configuration</small><strong>{property.meta.split("·")[0].trim()}</strong></div>
-                  <div><small>Possession</small><strong>Ready to move</strong></div>
+                  <div><small>Built-up Area</small><strong>{formatBuiltUpArea(property.builtUpArea)}</strong></div>
+                  <div><small>Furnishing</small><strong>{property.furnishing || "Not specified"}</strong></div>
+                  <div><small>Parking</small><strong>{property.parking ?? "Not specified"}</strong></div>
+                  <div><small>Floor</small><strong>{property.floor ?? "Not specified"}</strong></div>
+                  <div><small>Possession</small><strong>{property.possessionYear ?? "Not specified"}</strong></div>
                 </div>
 
                 <div className="detail-section">
@@ -689,6 +730,14 @@ export default function App() {
                     ))}
                   </div>
                 </div>
+
+                {property.description?.trim() && (
+                  <div className="detail-section">
+                    <Eyebrow>{property.category === "commercial" ? "The property" : "The home"}</Eyebrow>
+                    <h2>{property.category === "commercial" ? "About this property" : "About this home"}</h2>
+                    <p>{property.description.trim()}</p>
+                  </div>
+                )}
 
               </div>
 
