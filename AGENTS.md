@@ -29,4 +29,4 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Fetch public admin listings through a fixed-destination server function using VITE_ADMIN_API_URL; the external admin API's CORS settings do not allow preview origins.
+- Fetch public admin listings through a fixed-destination server function using VITE_ADMIN_API_URL; vite.config.ts maps ADMIN_API_URL to it when supplied. The external admin API's CORS settings do not allow preview origins.

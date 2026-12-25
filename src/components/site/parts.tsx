@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import logoAsset from "@/assets/vynaro-prime-logo.png.asset.json";
+import logoAsset from "@/assets/vynaro-prime-logo.png";
 import { isValidPhone, submitLead, whatsappUrl, type Property } from "@/lib/properties";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +25,7 @@ export function Brand({ onClick, href = "#home" }: { onClick?: (event: React.Mou
   return (
     <a href={href} onClick={onClick} className="group flex items-center gap-3">
       <span className="brand-mark grid size-11 shrink-0 place-items-center border border-gold/40 bg-burgundy transition-colors duration-300 group-hover:border-gold">
-        <img src={logoAsset.url} alt="" className="h-7 w-auto" />
+        <img src={logoAsset} alt="" className="h-7 w-auto" />
       </span>
       <strong className="font-serif text-xl font-semibold tracking-[0.14em] uppercase">Vynaro Prime</strong>
     </a>

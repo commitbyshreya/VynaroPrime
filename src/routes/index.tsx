@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import agentAsset from "@/assets/bk-shedge.webp.asset.json";
-import logoAsset from "@/assets/vynaro-prime-logo.png.asset.json";
-import heroAsset from "@/assets/mumbai-architectural-dusk.webp.asset.json";
+import agentAsset from "@/assets/bk-shedge.webp";
+import logoAsset from "@/assets/vynaro-prime-logo.png";
+import heroAsset from "@/assets/mumbai-architectural-dusk.webp";
 import { AdvisorModal, Directory, PropertyDetail } from "@/components/site/overlays";
 import { Arrow, Brand, Eyebrow, Heading, PropertyCard, Reveal } from "@/components/site/parts";
 import { fetchListings, images, whatsappUrl, type Property } from "@/lib/properties";
@@ -16,7 +16,7 @@ function HeroVisual() {
   const [ready, setReady] = useState(false);
   const [useOriginalImage, setUseOriginalImage] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
-  const posterUrl = useOriginalImage ? images.skyline : heroAsset.url;
+  const posterUrl = useOriginalImage ? images.skyline : heroAsset;
   const videoUrl = import.meta.env["VITE_HERO_VIDEO_URL"] as string | undefined;
   useEffect(() => {
     // A failed server-rendered image may finish before React attaches onError.
@@ -511,7 +511,7 @@ function Index() {
           <Reveal delay={120} className="relative">
             <div className="absolute -top-3 -right-3 bottom-8 left-8 border border-gold/60" aria-hidden="true" />
             <div className="relative aspect-[3/4] overflow-hidden bg-burgundy">
-              <img src={agentAsset.url} alt="BK Shedge, Mumbai property advisor" loading="lazy" className="size-full object-cover object-top" />
+              <img src={agentAsset} alt="BK Shedge, Mumbai property advisor" loading="lazy" className="size-full object-cover object-top" />
               <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-charcoal/90 to-transparent px-6 pt-16 pb-6 text-[0.6875rem] tracking-[0.2em] text-ivory/80 uppercase">
                 <strong className="block font-serif text-2xl font-medium tracking-normal text-ivory normal-case">BK Shedge</strong>
                 Founder & Client Advisor
@@ -525,7 +525,7 @@ function Index() {
         <div className="shell grid gap-12 py-16 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:py-20">
           <div>
             <span className="grid size-16 place-items-center border border-gold/40 bg-burgundy">
-              <img src={logoAsset.url} alt="Vynaro Prime" className="h-10 w-auto" loading="lazy" />
+              <img src={logoAsset} alt="Vynaro Prime" className="h-10 w-auto" loading="lazy" />
             </span>
             <h3 className="mt-8 font-serif text-4xl leading-tight font-medium md:text-5xl">
               Property decisions,

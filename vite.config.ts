@@ -8,8 +8,26 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv, type Plugin } from "vite";
+
+const adminApiEnvironment: Plugin = {
+  name: "admin-api-environment",
+  config(_config, { mode }) {
+    const env = loadEnv(mode, process.cwd(), "");
+    const adminApiUrl = env.VITE_ADMIN_API_URL || env.ADMIN_API_URL;
+    if (!adminApiUrl) return;
+    return {
+      define: {
+        "import.meta.env.VITE_ADMIN_API_URL": JSON.stringify(adminApiUrl),
+      },
+    };
+  },
+};
 
 export default defineConfig({
+  vite: {
+    plugins: [adminApiEnvironment],
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
