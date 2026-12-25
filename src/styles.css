@@ -1,0 +1,512 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ * --popover colours dropdown, select, menu and popover panels and follows --card;
+ * --accent colours their highlighted item.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --font-serif: "Manrope", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-ivory: var(--ivory);
+  --color-burgundy: var(--burgundy);
+  --color-burgundy-deep: var(--burgundy-deep);
+  --color-charcoal: var(--charcoal);
+  --color-emerald: var(--emerald);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-sand: var(--sand);
+  --color-taupe: var(--taupe);
+  --shadow-soft: var(--shadow-soft);
+  --shadow-lift: var(--shadow-lift);
+  --ease-quiet: var(--ease-quiet);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.375rem;
+  --radius-control: 0.375rem;
+  --radius-property: 0.625rem;
+  --radius-panel: 0.75rem;
+  --radius-floating: 1rem;
+  /* Brand: ivory canvas, burgundy identity, charcoal type, emerald + champagne gold accents */
+  --ivory: oklch(0.99 0.018 106.7);
+  --burgundy: oklch(0.36 0.11 359.8);
+  --burgundy-deep: oklch(0.27 0.085 359.8);
+  --charcoal: oklch(0.242 0.004 345.5);
+  --emerald: oklch(0.556 0.156 149.2);
+  --gold: oklch(0.785 0.101 84.8);
+  --gold-deep: oklch(0.6 0.09 80);
+  --sand: oklch(0.955 0.022 95);
+  --taupe: oklch(0.5 0.012 60);
+
+  --background: var(--ivory);
+  --foreground: var(--charcoal);
+  --card: oklch(0.998 0.008 106.7);
+  --card-foreground: var(--charcoal);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --primary: var(--burgundy);
+  --primary-foreground: var(--ivory);
+  --secondary: var(--sand);
+  --secondary-foreground: var(--charcoal);
+  --muted: var(--sand);
+  --muted-foreground: var(--taupe);
+  --accent: var(--sand);
+  --accent-foreground: var(--burgundy);
+  --destructive: oklch(0.5 0.19 27);
+  --destructive-foreground: var(--ivory);
+  --border: oklch(0.885 0.028 92);
+  --input: oklch(0.885 0.028 92);
+  --ring: var(--gold-deep);
+  --chart-1: var(--burgundy);
+  --chart-2: var(--emerald);
+  --chart-3: var(--gold);
+  --chart-4: var(--taupe);
+  --chart-5: var(--charcoal);
+  --sidebar: var(--sand);
+  --sidebar-foreground: var(--charcoal);
+  --sidebar-primary: var(--burgundy);
+  --sidebar-primary-foreground: var(--ivory);
+  --sidebar-accent: var(--sand);
+  --sidebar-accent-foreground: var(--burgundy);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  --shadow-soft: 0 1px 2px color-mix(in oklab, var(--charcoal) 6%, transparent), 0 12px 32px -18px color-mix(in oklab, var(--burgundy) 28%, transparent);
+  --shadow-lift: 0 2px 4px color-mix(in oklab, var(--charcoal) 6%, transparent), 0 28px 56px -28px color-mix(in oklab, var(--burgundy) 45%, transparent);
+  --ease-quiet: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+  }
+
+  h2 em,
+  h1 em {
+    font-style: normal;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold-deep);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--burgundy) 85%, transparent);
+    color: var(--ivory);
+  }
+}
+
+@layer components {
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 2rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.7;
+  }
+  .on-dark .eyebrow {
+    color: var(--gold);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.85rem 1.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    transition:
+      background-color 280ms var(--ease-quiet),
+      color 280ms var(--ease-quiet),
+      border-color 280ms var(--ease-quiet),
+      transform 280ms var(--ease-quiet),
+      box-shadow 280ms var(--ease-quiet);
+  }
+  .btn > span[aria-hidden] {
+    transition: transform 280ms var(--ease-quiet);
+  }
+  .btn:hover > span[aria-hidden],
+  .link-line:hover > span[aria-hidden] {
+    transform: translate(3px, -3px);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--burgundy);
+    color: var(--ivory);
+    border-color: var(--burgundy);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--burgundy-deep);
+    border-color: var(--gold);
+    box-shadow: var(--shadow-soft);
+  }
+  .btn-sm {
+    min-height: 2.5rem;
+    padding: 0.6rem 1.15rem;
+    font-size: 0.6875rem;
+  }
+
+  .link-line {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--burgundy);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .link-line > span[aria-hidden] {
+    transition: transform 280ms var(--ease-quiet);
+  }
+  .link-line::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.25rem;
+    height: 1px;
+    background: var(--gold-deep);
+    transform-origin: left;
+    transition: transform 320ms var(--ease-quiet);
+  }
+  .link-line:hover::after {
+    transform: scaleX(0.35);
+  }
+  .on-dark .link-line,
+  .link-line.light {
+    color: var(--ivory);
+  }
+  .on-dark .link-line::after,
+  .link-line.light::after {
+    background: var(--gold);
+  }
+
+  .nav-link {
+    position: relative;
+    padding: 0.4rem 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 300ms var(--ease-quiet);
+  }
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--taupe);
+  }
+  .field-input {
+    width: 100%;
+    min-height: 2.75rem;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    padding: 0.5rem 0;
+    font-size: 0.9375rem;
+    color: var(--charcoal);
+    transition: border-color 250ms var(--ease-quiet);
+  }
+  .field-input::placeholder {
+    color: color-mix(in oklab, var(--taupe) 70%, transparent);
+  }
+  .field-input:focus {
+    outline: none;
+    border-bottom-color: var(--burgundy);
+  }
+  .field-input:focus-visible {
+    outline: none;
+    box-shadow: 0 1px 0 0 var(--burgundy);
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .shell {
+      padding-inline: 2.5rem;
+    }
+  }
+  .section-pad {
+    padding-block: 4.5rem;
+  }
+  @media (min-width: 1024px) {
+    .section-pad {
+      padding-block: 7.5rem;
+    }
+  }
+}
+
+@keyframes hero-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.hero-image {
+  animation: hero-drift 22s var(--ease-quiet) forwards;
+}
+.rise {
+  animation: fade-up 450ms var(--ease-quiet) both;
+}
+.overlay-in {
+  animation: fade-in 320ms var(--ease-quiet) both;
+}
+.img-swap {
+  animation: fade-in 420ms var(--ease-quiet) both;
+}
+
+/* Scroll reveal: content is visible without JS; hidden only once the page is interactive */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 800ms var(--ease-quiet),
+    transform 800ms var(--ease-quiet);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-ready [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-image,
+  .rise,
+  .overlay-in,
+  .img-swap {
+    animation: none;
+  }
+  .reveal-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .btn,
+  .link-line::after,
+  .nav-link::after {
+    transition: none;
+  }
+}
+
+/* Targeted architectural refinement, shared by the existing site controls. */
+main h1 { font-size: clamp(2.25rem, 4.2vw, 3.75rem); letter-spacing: -0.035em; }
+main h2 { font-size: clamp(1.8rem, 3.2vw, 2.75rem); letter-spacing: -0.025em; }
+main .font-serif { letter-spacing: -0.015em; }
+main strong.font-serif { letter-spacing: 0.02em; font-weight: 600; }
+main .eyebrow, main .field-label { letter-spacing: 0.1em; }
+main .btn, main .link-line { letter-spacing: 0.07em; }
+/* Shape belongs to the named component, not every article, grid or image. */
+.property-card { border-radius: var(--radius-property); overflow: hidden; }
+.commercial-card { border-radius: 0.5rem; overflow: hidden; }
+.luxury-card { border-radius: 0.5rem; }
+.property-search { border-radius: var(--radius-panel); overflow: hidden; }
+.bedroom-option, .brand-mark, .gallery-control, .property-close { border-radius: var(--radius-control); }
+.gallery-thumb { border-radius: 0.25rem; }
+.directory-filters { border-radius: var(--radius-control); }
+.advisor-modal { border-radius: var(--radius-floating); }
+.property-enquiry { border-radius: var(--radius-panel); }
+.field-input { border: 1px solid var(--input); border-radius: var(--radius-control); padding: 0.7rem 0.85rem; }
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px); }
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) {
+  main *, .btn-primary:hover:not(:disabled) { animation: none; transition: none; transform: none; }
+}

@@ -1,0 +1,10 @@
+[
+ {"capability":"code","source":"github commitbyshreya/VynaroPrime (src/App.tsx, src/index.css)","outcome":"migrate","status":"done","next_action":""},
+ {"capability":"content","source":"src/App.tsx","outcome":"preserve verbatim","status":"done","next_action":""},
+ {"capability":"property listings","source":"external admin API: GET {VITE_ADMIN_API_URL}/api/properties/public (admin panel not in this repo; live site falls back to http://localhost:8787)","outcome":"preserve","status":"blocked","next_action":"user supplies the admin panel's web address, or asks to move listings into Lovable Cloud"},
+ {"capability":"enquiries (leads)","source":"external admin API: POST {VITE_ADMIN_API_URL}/api/leads {name, phone, propertyName, source}","outcome":"preserve","status":"blocked","next_action":"same as property listings"},
+ {"capability":"schema/records/auth","source":"none in repo (lives in separate admin backend)","outcome":"n/a","status":"pending","next_action":"decide after user answers about the admin panel"},
+ {"capability":"assets","source":"public/BK-Shedge.png (Git LFS), uploaded logo PDF","outcome":"migrate","status":"done","next_action":""},
+ {"capability":"external links","source":"WhatsApp, tel, mailto, Instagram, LinkedIn, Facebook","outcome":"preserve","status":"done","next_action":""},
+ {"capability":"verification","source":"","outcome":"","status":"done","next_action":""}
+]
